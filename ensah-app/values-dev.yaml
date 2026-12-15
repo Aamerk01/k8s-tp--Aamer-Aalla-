@@ -3,7 +3,7 @@ api:
   replicas: 1
   image:
     repository: ghcr.io/aamerk01/ensah-api
-    tag: "db37d23994bce85d1f469180832d2c3763e21257"
+    tag: "1984303cfda19b7425212099f547acd51fc80e87"
 postgres:
   storage: 1Gi
 hardened: true
