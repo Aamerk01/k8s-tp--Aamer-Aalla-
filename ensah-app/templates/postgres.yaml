@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: "{{ .Release.Name }}-postgres" }
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels: { app: postgres, release: "{{ .Release.Name }}" }
+  template:
+    metadata:
+      labels: { app: postgres, release: "{{ .Release.Name }}" }
+    spec:
+      {{- if .Values.hardened }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        fsGroup: 70
+        seccompProfile: { type: RuntimeDefault }
+      {{- end }}
+      containers:
+        - name: postgres
+          image: {{ .Values.postgres.image }}
+          ports: [{ containerPort: 5432 }]
+          envFrom: [{ secretRef: { name: db-cred } }]
+          env: [{ name: PGDATA, value: /var/lib/postgresql/data/pgdata }]
+          volumeMounts: [{ name: data, mountPath: /var/lib/postgresql/data }]
+          {{- if .Values.hardened }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          {{- end }}
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests: { storage: {{ .Values.postgres.storage }} }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: postgres }
+spec:
+  selector: { app: postgres, release: "{{ .Release.Name }}" }
+  ports: [{ port: 5432 }]

@@ -1,0 +1,9 @@
+hostname: localhost
+api:
+  replicas: 1
+  image:
+    repository: ghcr.io/aamerk01/ensah-api
+    tag: "init"
+postgres:
+  storage: 1Gi
+hardened: true
